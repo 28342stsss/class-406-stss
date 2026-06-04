@@ -18,6 +18,25 @@ const PALETTE = [
   "#A23B72", "#3D5A80", "#B5651D", "#7B6D8D", "#806443",
 ];
 
+// -----------------------------------------------------------------
+//  รูปของนักเรียน — เพิ่มรูปคนไหน ให้ทำ 2 ขั้นตอน
+//   1. วางไฟล์รูปไว้ที่  public/photos/ (เช่น public/photos/05.jpg)
+//   2. ใส่บรรทัดใหม่ในนี้  เช่น    5: "/photos/05.jpg",
+//      โดย key คือเลขที่นักเรียน (ดูคอลัมน์ no)
+// -----------------------------------------------------------------
+const STUDENT_PHOTOS = {
+  1: "/photos/01.jpg",   // หัวหน้าห้อง — ชินกฤต
+  // 2: "/photos/02.jpg",
+  // 3: "/photos/03.jpg",
+  // ...
+};
+
+// รูปครูที่ปรึกษา — ลำดับตามใน teachers array (เริ่มที่ 0)
+const TEACHER_PHOTOS = {
+  // 0: "/photos/teacher-1.jpg",
+  // 1: "/photos/teacher-2.jpg",
+};
+
 const classData = {
   className: "ม.4/6",
   schoolName: "โรงเรียนสตรีทุ่งสง",
@@ -49,7 +68,7 @@ const classData = {
 
   // 40 นักเรียน — ลำดับ 1–20 นักเรียนชาย, 21–40 นักเรียนหญิง
   students: [
-    { no: 1,  id: "28224", prefix: "นาย",     firstName: "ชินกฤต",       lastName: "สุวรรณแว่นทอง" },
+    { no: 1,  id: "28224", prefix: "นาย",     firstName: "ชินกฤต",       lastName: "สุวรรณแว่นทอง", role: "หัวหน้าห้อง" },
     { no: 2,  id: "28261", prefix: "นาย",     firstName: "พิสิษฐ์",      lastName: "แสนเดช" },
     { no: 3,  id: "28262", prefix: "นาย",     firstName: "วรเดช",        lastName: "มูณีรัตน์" },
     { no: 4,  id: "28303", prefix: "นาย",     firstName: "พันธวิช",      lastName: "ชูโชติ" },
@@ -95,6 +114,7 @@ const classData = {
     hobby: "",
     quote: "",
     color: PALETTE[i % PALETTE.length],
+    photo: STUDENT_PHOTOS[s.no] || null,
     ...s,
   })),
 };
@@ -111,13 +131,31 @@ const getInitial = (name) => {
   return name[0];
 };
 
-const Avatar = ({ name, color, size = "md" }) => {
+const Avatar = ({ name, color, size = "md", photo = null }) => {
   const sizes = {
     sm: "w-12 h-12 text-xl",
     md: "w-20 h-20 text-3xl",
     lg: "w-28 h-28 text-4xl",
     xl: "w-40 h-40 text-6xl",
   };
+
+  // มีรูปจริง — แสดงรูป
+  if (photo) {
+    return (
+      <div
+        className={`${sizes[size]} relative shrink-0 overflow-hidden rounded-sm`}
+        style={{ boxShadow: "4px 4px 0 0 #1A1A1A", border: `3px solid ${color}` }}
+      >
+        <img
+          src={photo}
+          alt={name}
+          className="w-full h-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  // ไม่มีรูป — แสดงตัวอักษรย่อบนพื้นสี
   return (
     <div
       className={`${sizes[size]} flex items-center justify-center rounded-sm shrink-0`}
@@ -199,7 +237,7 @@ const Hero = ({ data }) => (
 
 // -----------------------------------------------------------------
 
-const TeacherCard = ({ teacher, index }) => (
+const TeacherCard = ({ teacher, index, photo }) => (
   <article className="relative border-2 border-stone-900 bg-[#FAF6EC] p-6 md:p-8"
            style={{ boxShadow: `6px 6px 0 0 ${teacher.color}` }}>
     <div className="absolute -top-3 left-6 bg-stone-900 text-stone-100 px-3 py-1 text-[10px] tracking-[0.3em] uppercase"
@@ -209,7 +247,7 @@ const TeacherCard = ({ teacher, index }) => (
 
     <div className="flex flex-col sm:flex-row gap-6 items-start">
       <div className="relative">
-        <Avatar name={teacher.name.split(' ')[0]} color={teacher.color} size="lg" />
+        <Avatar name={teacher.name.split(' ')[0]} color={teacher.color} size="lg" photo={photo} />
         <div className="absolute -bottom-3 -right-3 bg-stone-900 text-stone-100 px-2 py-1 text-[10px] rotate-[-4deg]"
              style={{ fontFamily: "'Mali', cursive" }}>
           ครูของเรา ♡
@@ -273,7 +311,7 @@ const TeachersSection = ({ teachers }) => (
 
     <div className="grid md:grid-cols-2 gap-6 md:gap-8 relative">
       {teachers.map((t, i) => (
-        <TeacherCard key={i} teacher={t} index={i} />
+        <TeacherCard key={i} teacher={t} index={i} photo={TEACHER_PHOTOS[i]} />
       ))}
     </div>
   </section>
@@ -308,7 +346,7 @@ const StudentCard = ({ student, index }) => {
 
       {/* avatar + nickname/prefix */}
       <div className="flex items-start gap-3 mb-3 mt-2">
-        <Avatar name={student.firstName} color={student.color} size="md" />
+        <Avatar name={student.firstName} color={student.color} size="md" photo={student.photo} />
         <div className="flex-1 min-w-0 pt-1">
           <div className="text-[10px] tracking-[0.25em] uppercase opacity-60"
                style={{ fontFamily: "'Bai Jamjuree', sans-serif" }}>
